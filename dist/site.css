@@ -17,7 +17,7 @@ a { color: var(--accent); text-underline-offset: .22em; }
 a:focus-visible, summary:focus-visible { outline: 3px solid #7665f3; outline-offset: 4px; }
 header, footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.2rem 0; }
 header { border-bottom: 1px solid var(--line); }
-nav { display: flex; gap: 1.4rem; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; }
 nav a, .brand { color: var(--ink); text-decoration: none; font-weight: 650; }
 nav a:hover, .brand:hover { text-decoration: underline; }
 .brand { display: flex; align-items: center; gap: .65rem; }
@@ -61,3 +61,12 @@ details p { margin: .6rem 0 0; }
 footer { border-top: 1px solid var(--line); font-size: .875rem; }
 @media (max-width: 49rem) { .hero, .install { grid-template-columns: 1fr; } .hero { min-height: 0; } }
 @media (max-width: 32rem) { .shell { width: calc(100% - 2rem); } header { align-items: flex-start; flex-direction: column; } }
+
+.workflow, .idm { margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+.workflow p, .idm p { color: var(--muted); max-width: 55rem; }
+.handoff { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.handoff li { border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: .7rem; padding: 1.1rem 1.2rem; background: white; }
+.handoff strong, .handoff span { display: block; }
+.handoff span { margin-top: .4rem; color: var(--muted); }
+.idm { padding-top: 1.6rem; border-top: 1px solid var(--line); }
+@media (max-width: 49rem) { .handoff { grid-template-columns: 1fr; } }

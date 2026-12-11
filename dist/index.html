@@ -10,7 +10,7 @@
 <body>
   <header class="shell">
     <a class="brand" href="./"><span class="mark" aria-hidden="true">↓</span> Batch Download Page Helper</a>
-    <nav aria-label="Main navigation"><a href="#install">Install</a><a href="#support">Support</a><a href="https://github.com/subramanyaSgb/edge-batch-download-helper">Source</a></nav>
+    <nav aria-label="Main navigation"><a href="#workflow">How it works</a><a href="#install">Install</a><a href="#support">Support</a><a href="https://github.com/subramanyaSgb/edge-batch-download-helper">Source</a></nav>
   </header>
   <main class="shell">
     <section class="hero" aria-labelledby="title">
@@ -33,12 +33,26 @@
         </div>
       </figure>
     </section>
+    <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">From download pages to files</h2>
+      <p>A text file of links may point to pages with a <strong>Download</strong> button. With a long list, opening every page and clicking every button becomes repetitive. Batch Download Page Helper handles those steps on the supported host.</p>
+      <ol class="handoff">
+        <li><strong>Load your list</strong><span>Open <code>urls.txt</code> or paste one supported page link per line.</span></li>
+        <li><strong>Let Edge open each page</strong><span>The helper clicks the page’s Download button and waits for Edge to report that a download started. It pauses when a page requires verification or a download can’t be detected.</span></li>
+        <li><strong>Track files in MDM</strong><span>Mister Download Manager’s browser extension picks up eligible Edge downloads and sends them to the desktop app, where you can monitor transfers.</span></li>
+      </ol>
+      <p>Mister Download Manager is a free, open-source download manager. Install the desktop app and its browser extension, then enable browser download capture. <a href="https://misterdownloadmanager.com/help/guide-catch-browser-downloads.html">Mister Download Manager setup guide</a></p>
+    </section>
+    <section class="idm" aria-labelledby="idm-title">
+      <h2 id="idm-title">Already using IDM?</h2>
+      <p>Internet Download Manager (IDM) already offers batch downloads, text-file and clipboard import, and its own Edge integration. If your list contains direct file URLs, choose <strong>Tasks → Import → From text file</strong> in IDM. This helper addresses lists of supported <em>page</em> URLs, where a button needs to be clicked before the download starts. Mister Download Manager is the documented setup for this helper. <a href="https://www.internetdownloadmanager.com/support/import_downloads.html">IDM text-file import guide</a></p>
+    </section>
     <section class="install" id="install">
       <div><h2>Install in Edge</h2><p>Use Edge’s <strong>Load unpacked</strong> option to install the extracted extension. <a href="https://learn.microsoft.com/microsoft-edge/extensions-chromium/getting-started/extension-sideloading">Microsoft’s installation guide</a></p></div>
       <ol>
         <li><strong>Download and extract the ZIP.</strong> Keep the folder containing <code>manifest.json</code>.</li>
         <li><strong>Open <code>edge://extensions</code>.</strong> Turn on <strong>Developer mode</strong>, choose <strong>Load unpacked</strong>, then select the extracted folder.</li>
-        <li><strong>Open Batch Download Page Helper.</strong> Keep Mister Download Manager enabled, load a text file or paste one URL per line, and select <strong>Start</strong>.</li>
+        <li><strong>Open Batch Download Page Helper.</strong> With <a href="https://misterdownloadmanager.com/help/guide-catch-browser-downloads.html">MDM browser capture enabled</a>, load a text file or paste one URL per line, then select <strong>Start</strong>.</li>
       </ol>
     </section>
     <section class="support" id="support">
