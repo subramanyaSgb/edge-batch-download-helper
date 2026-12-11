@@ -1,34 +1,58 @@
 # Batch Download Page Helper
 
-A Manifest V3 extension for Microsoft Edge that turns a text file of supported download pages into a queue.
+Queue file-host **page links** in Microsoft Edge from a `urls.txt` file or a pasted list. The helper opens each supported page and clicks **Download**. With browser capture enabled, Mister Download Manager can take over eligible transfers.
 
-[Project site and download](https://edge-batch-download-helper.litherat8.chatgpt.site)
+**[Download v1.0.0 for Edge][zip]** · [Project website][site] · [Release notes][release] · [Report an issue][issues]
 
-## Why this exists
+## When to use it
 
-A `urls.txt` list may contain file-host **page URLs** that require a click on each page before a download starts. The helper opens supported pages one by one, clicks **Download**, and waits for Edge to report a download before advancing. When a page requires verification or a download cannot be detected, the queue pauses for manual review.
+Use the helper when a list sends you to pages that each require a click on **Download**. Version 1.0.0 accepts HTTPS page links on `fuckingfast.co`.
 
-[Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager) is free and open source. With the desktop app and browser capture enabled, MDM’s browser extension picks up eligible Edge downloads and sends them to the app. The helper handles opening pages and clicking buttons. MDM handles the transfers. [Set up browser download capture](https://misterdownloadmanager.com/help/guide-catch-browser-downloads.html).
+| If you have | Use |
+| --- | --- |
+| A list of supported pages with a **Download** button | The helper queues the pages in Edge. Mister Download Manager (MDM), a free, open-source download manager, can capture the resulting downloads. [MDM browser setup][mdm-setup] · [MDM source code][mdm-source] |
+| A list of direct file links | Use your download manager’s batch tools. In Internet Download Manager (IDM), choose **Tasks → Import → From text file**. [IDM import guide][idm-import] |
 
-Internet Download Manager (IDM) already supports batch downloads, text-file and clipboard import, and its own Edge integration. For a list of direct file links, use **Tasks → Import → From text file** in IDM. This helper covers the step before a download exists for supported page links. MDM is the documented setup for the helper. [IDM text-file import guide](https://www.internetdownloadmanager.com/support/import_downloads.html).
+## Install in Edge
 
-## Install
+1. [Download the ZIP][zip] and extract it.
+2. In Microsoft Edge, open `edge://extensions` and turn on **Developer mode**.
+3. Select **Load unpacked**, then choose the extracted folder containing `manifest.json`. If you cloned this repository, select [`extension/`](extension/).
+4. Install the Mister Download Manager desktop app and its browser extension, then [enable browser download capture][mdm-setup].
 
-1. Download the versioned ZIP from the project site or clone this repository.
-2. Extract the ZIP if you downloaded it.
-3. In Edge, open `edge://extensions` and enable **Developer mode**.
-4. Select **Load unpacked**, then select the folder containing `manifest.json`. In this repository, that folder is `extension/`.
+[Microsoft Edge manual installation guide][edge-guide]
 
-[Microsoft Edge installation guide](https://learn.microsoft.com/microsoft-edge/extensions-chromium/getting-started/extension-sideloading)
+## Run a batch
 
-## Use
+1. Open **Batch Download Page Helper** from Edge’s Extensions menu.
+2. Choose your text file under **Link list**, or paste one HTTPS download-page URL per line under **Page URLs**. The helper skips blank lines and duplicates.
+3. Select **Run batch**. The helper opens one page at a time and waits for Edge to report that a download started.
+4. If the helper pauses, review the active tab. **Continue after this page** skips the current entry and moves to the next one.
+5. Check the MDM queue for transfer progress and completion. The status in the helper records download detection in Edge.
 
-Keep Mister Download Manager enabled. Open the helper from the Extensions menu. Load a text file or paste one HTTPS page URL per line from `fuckingfast.co`, then select **Start**. If the queue pauses, review the current tab. **Resume** skips the current entry and processes the next one. Check Mister Download Manager for completed downloads.
+## Permissions and data
 
-The helper reads the list locally and opens the supplied URLs in Edge. It uses the `scripting` permission to find the download button on the supported host, and the `downloads` permission to observe whether Edge initiated a download.
+The helper reads the link list in Edge and opens the supplied URLs directly. It requests `scripting` to click the download button on the supported host and `downloads` to detect that Edge started a download. It pauses for manual review if a page requires verification or Edge flags the download.
 
-## Source and checks
+## Source and tests
 
-- `extension/` contains the unpacked Edge extension.
-- `dist/` contains the buildless landing page and the install ZIP.
-- Run `node tests/edge-download-helper-test.mjs` to exercise the queue with mocked browser APIs.
+- [`extension/`](extension/) contains the Manifest V3 extension.
+- [`tests/`](tests/) contains a Node.js test with mocked Edge APIs for input handling, button selection, and queue behavior.
+- [`dist/`](dist/) contains the static project website and packaged ZIP.
+
+Run the tests from the repository root.
+
+```sh
+node tests/edge-download-helper-test.mjs
+```
+
+When [reporting a problem][issues], include your Edge and helper versions, the queue status message, and the steps to reproduce.
+
+[zip]: https://github.com/subramanyaSgb/edge-batch-download-helper/releases/download/v1.0.0/batch-download-page-helper-1.0.0.zip
+[site]: https://edge-batch-download-helper.litherat8.chatgpt.site/
+[release]: https://github.com/subramanyaSgb/edge-batch-download-helper/releases/tag/v1.0.0
+[issues]: https://github.com/subramanyaSgb/edge-batch-download-helper/issues
+[mdm-setup]: https://misterdownloadmanager.com/help/guide-catch-browser-downloads.html
+[mdm-source]: https://github.com/anefzaoui/misterdownloadmanager
+[idm-import]: https://www.internetdownloadmanager.com/support/import_downloads.html
+[edge-guide]: https://learn.microsoft.com/microsoft-edge/extensions-chromium/getting-started/extension-sideloading
