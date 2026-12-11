@@ -4,6 +4,8 @@ const field = id => document.getElementById(id);
 const linksText = field('links');
 const input = field('input');
 const status = field('status');
+const progress = field('queue-progress');
+const pageCount = field('page-count');
 const start = field('start');
 const pause = field('pause');
 const resume = field('resume');
@@ -20,6 +22,15 @@ let watching = false;
 chrome.downloads.onCreated.addListener(download => {
   if (watching && isFromHost(download)) observed = download;
 });
+
+function setStatus(state, message) {
+  status.dataset.state = state;
+  status.textContent = message;
+  progress.max = queue.length || 1;
+  progress.value = index;
+  progress.setAttribute('aria-valuetext', `${index} of ${queue.length} pages handled`);
+  pageCount.textContent = `${index} / ${queue.length}`;
+}
 
 function controls() {
   start.disabled = active;
@@ -83,13 +94,13 @@ async function run() {
   try {
     for (; index < queue.length; index++) {
       if (paused) throw new Error('Paused by you');
-      status.textContent = `Processing page ${index + 1} of ${queue.length}…`;
+      setStatus('running', `Processing page ${index + 1} of ${queue.length}…`);
       await processLink(queue[index]);
     }
-    status.textContent = `Finished the list. Review the downloads in Mister Download Manager.`;
+    setStatus('complete', 'Finished the list. Review the downloads in Mister Download Manager.');
   } catch (error) {
     paused = true;
-    status.textContent = `Paused at page ${index + 1} of ${queue.length}. ${error.message}.`;
+    setStatus('paused', `Paused at page ${index + 1} of ${queue.length}. ${error.message}. Review the page in Edge before continuing.`);
     if (currentTab !== undefined) await chrome.tabs.update(currentTab, { active: true }).catch(() => {});
   } finally {
     active = watching = false;
@@ -102,11 +113,12 @@ input.addEventListener('change', async () => {
 });
 start.addEventListener('click', () => {
   try {
-    queue = parseLinks(linksText.value);
-    if (!queue.length) throw new Error('Paste or load a list first.');
+    const links = parseLinks(linksText.value);
+    if (!links.length) throw new Error('Paste or load a list first.');
+    queue = links;
     index = 0;
     run();
-  } catch (error) { status.textContent = error.message; }
+  } catch (error) { setStatus('error', error.message); }
 });
 pause.addEventListener('click', () => { paused = true; });
 resume.addEventListener('click', () => {

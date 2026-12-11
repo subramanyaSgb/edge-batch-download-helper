@@ -2,11 +2,11 @@
 
 Queue file-host **page links** in Microsoft Edge from a `urls.txt` file or a pasted list. The helper opens each supported page and clicks **Download**. With browser capture enabled, Mister Download Manager can take over eligible transfers.
 
-**[Download v1.0.0 for Edge][zip]** · [Project website][site] · [Release notes][release] · [Report an issue][issues]
+**[Download v1.1.0 for Edge][zip]** · [Project website][site] · [Release notes][release] · [Report an issue][issues]
 
 ## When to use it
 
-Use the helper when a list sends you to pages that each require a click on **Download**. Version 1.0.0 accepts HTTPS page links on `fuckingfast.co`.
+Use the helper when a list sends you to pages that each require a click on **Download**. Version 1.1.0 accepts HTTPS page links on `fuckingfast.co`.
 
 | If you have | Use |
 | --- | --- |
@@ -21,6 +21,8 @@ Use the helper when a list sends you to pages that each require a click on **Dow
 4. Install the Mister Download Manager desktop app and its browser extension, then [enable browser download capture][mdm-setup].
 
 [Microsoft Edge manual installation guide][edge-guide]
+
+To update an existing unpacked installation, replace the files in its current folder, select **Reload** on its extension card, and reopen the helper.
 
 ## Run a batch
 
@@ -48,9 +50,9 @@ node tests/edge-download-helper-test.mjs
 
 When [reporting a problem][issues], include your Edge and helper versions, the queue status message, and the steps to reproduce.
 
-[zip]: https://github.com/subramanyaSgb/edge-batch-download-helper/releases/download/v1.0.0/batch-download-page-helper-1.0.0.zip
+[zip]: https://github.com/subramanyaSgb/edge-batch-download-helper/releases/download/v1.1.0/batch-download-page-helper-1.1.0.zip
 [site]: https://edge-batch-download-helper.litherat8.chatgpt.site/
-[release]: https://github.com/subramanyaSgb/edge-batch-download-helper/releases/tag/v1.0.0
+[release]: https://github.com/subramanyaSgb/edge-batch-download-helper/releases/tag/v1.1.0
 [issues]: https://github.com/subramanyaSgb/edge-batch-download-helper/issues
 [mdm-setup]: https://misterdownloadmanager.com/help/guide-catch-browser-downloads.html
 [mdm-source]: https://github.com/anefzaoui/misterdownloadmanager

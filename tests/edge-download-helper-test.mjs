@@ -26,8 +26,16 @@ assert.equal(clickDownload('/fixture'), 'the button points outside this file hos
 assert.equal(clicked, 1);
 
 const elements = new Map();
-for (const id of ['links', 'input', 'status', 'start', 'pause', 'resume']) {
-  elements.set(id, { disabled: false, value: '', textContent: '', addEventListener(name, fn) { this[name] = fn; } });
+for (const id of ['links', 'input', 'status', 'queue-progress', 'page-count', 'start', 'pause', 'resume']) {
+  elements.set(id, {
+    disabled: false,
+    value: '',
+    textContent: '',
+    dataset: {},
+    attributes: new Map(),
+    setAttribute(name, value) { this.attributes.set(name, value); },
+    addEventListener(name, fn) { this[name] = fn; },
+  });
 }
 globalThis.document = { getElementById: name => elements.get(name) };
 let created, clickCalls = 0, removed = 0;
@@ -56,6 +64,10 @@ for (let i = 0; i < 250 && elements.get('start').disabled; i++) await Promise.re
 assert.equal(clickCalls, 2);
 assert.equal(removed, 1);
 assert.match(elements.get('status').textContent, /^Finished/);
+assert.equal(elements.get('status').dataset.state, 'complete');
+assert.equal(elements.get('queue-progress').value, 1);
+assert.equal(elements.get('queue-progress').attributes.get('aria-valuetext'), '1 of 1 pages handled');
+assert.equal(elements.get('page-count').textContent, '1 / 1');
 
 result = 'the site requires verification';
 elements.get('start').click();
@@ -63,7 +75,19 @@ for (let i = 0; i < 250 && elements.get('start').disabled; i++) await Promise.re
 assert.equal(clickCalls, 3);
 assert.equal(removed, 1);
 assert.match(elements.get('status').textContent, /^Paused.*requires verification/);
+assert.equal(elements.get('status').dataset.state, 'paused');
+assert.equal(elements.get('page-count').textContent, '0 / 1');
 assert.equal(elements.get('resume').disabled, false);
+elements.get('resume').click();
+await Promise.resolve();
+assert.equal(clickCalls, 3);
+assert.equal(elements.get('status').dataset.state, 'complete');
+assert.equal(elements.get('page-count').textContent, '1 / 1');
+
+elements.get('links').value = 'invalid-url';
+elements.get('start').click();
+assert.equal(elements.get('status').dataset.state, 'error');
+assert.equal(clickCalls, 3);
 Date.now = realNow;
 globalThis.setTimeout = realTimeout;
-console.log('Verified input handling, same-host button selection, two-click handoff, and pause on verification with mocks.');
+console.log('Verified parsing, handoff, pause and continue behavior, and accessible queue progress with mocks.');
