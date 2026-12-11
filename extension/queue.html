@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch Download Page Helper</title>
+<link rel="stylesheet" href="queue.css">
+<main>
+  <h1>Batch Download Page Helper</h1>
+  <p>Open your <strong>urls.txt</strong> or paste one file-host page URL per line. Keep the Mister Download Manager extension enabled.</p>
+  <label for="input">Link list</label>
+  <input id="input" type="file" accept=".txt,text/plain">
+  <label for="links">Page URLs</label>
+  <textarea id="links" rows="11" spellcheck="false"></textarea>
+  <div class="actions">
+    <button id="start">Run batch</button>
+    <button id="pause" disabled>Pause</button>
+    <button id="resume" disabled>Continue after this page</button>
+  </div>
+  <p id="status" role="status">Ready.</p>
+  <p class="note">If a page needs your attention, the helper pauses there. Handle the page in Edge, then return here to continue. Browser download detection shows a handoff attempt, so check the MDM queue.</p>
+</main>
+<script type="module" src="queue.js"></script>
+</html>

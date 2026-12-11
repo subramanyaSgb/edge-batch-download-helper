@@ -1,0 +1,63 @@
+:root {
+  color-scheme: light;
+  --ink: #171b2d;
+  --muted: #4f586e;
+  --line: #dce1ed;
+  --accent: #3835ad;
+  --bg: #fbfcff;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { width: min(72rem, calc(100% - 3rem)); margin-inline: auto; }
+a { color: var(--accent); text-underline-offset: .22em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #7665f3; outline-offset: 4px; }
+header, footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.2rem 0; }
+header { border-bottom: 1px solid var(--line); }
+nav { display: flex; gap: 1.4rem; }
+nav a, .brand { color: var(--ink); text-decoration: none; font-weight: 650; }
+nav a:hover, .brand:hover { text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: .65rem; }
+.mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; border-radius: .6rem; color: white; background: var(--accent); font-weight: 800; }
+.hero { min-height: 36rem; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(3rem, 8vw, 7rem); }
+.platform { margin: 0 0 .8rem; color: var(--accent); font-size: .875rem; font-weight: 750; letter-spacing: .09em; }
+h1, h2 { margin: 0; line-height: 1.07; letter-spacing: -.045em; text-wrap: balance; }
+h1 { font-size: clamp(2.7rem, 5.5vw, 4.9rem); }
+h2 { font-size: clamp(2rem, 4vw, 3rem); }
+.intro { font-size: clamp(1rem, 1.5vw, 1.2rem); color: var(--muted); max-width: 36rem; margin: 1.3rem 0 1.8rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.35rem; }
+.button { display: inline-flex; align-items: center; gap: .7rem; padding: .8rem 1.15rem; border-radius: .65rem; background: var(--accent); color: white; font-weight: 700; text-decoration: none; }
+.button:hover { background: #292684; }
+.button span { color: #e1dfff; font-size: .875rem; font-weight: 500; }
+.text-link { font-weight: 650; }
+.demo { margin: 0; color: #e8ecff; background: #171b35; border: 1px solid #323961; border-radius: 1.15rem; overflow: hidden; box-shadow: 0 1.5rem 4rem #25245c25; }
+.demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1.2rem; background: #242948; font-size: .875rem; color: #c1c8e5; }
+.demo-bar span:first-child { color: #a8a0fc; letter-spacing: .12em; }
+.demo-body { padding: clamp(1rem, 3vw, 1.8rem); }
+.demo-title { display: flex; align-items: center; gap: .8rem; font-size: 1.2rem; }
+.demo-title small { display: block; color: #bec6e6; font-size: .875rem; }
+.progress { height: .35rem; border-radius: 1rem; background: #404970; margin-block: 1.4rem 1rem; }
+.progress span { display: block; width: 33.333%; height: 100%; border-radius: inherit; background: #a99cff; }
+.demo ul { padding: 0; margin: 0; list-style: none; }
+.demo li { padding: .75rem 0; display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid #384064; font-size: .875rem; color: #ced4eb; }
+.demo li:last-child { border: 0; }
+.demo .done { color: #91e2c3; }
+.demo .working { color: #d6caff; }
+.install { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; padding: clamp(1.5rem, 4.5vw, 3.5rem); border-radius: 1.2rem; background: #edf0fc; }
+.install p, details p, footer { color: var(--muted); }
+.install ol { margin: 0; padding-left: 1.4rem; }
+.install li { padding-left: .35rem; }
+.install li + li { margin-top: 1rem; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .93em; overflow-wrap: anywhere; }
+.support { margin: clamp(3rem, 7vw, 5rem) 0; max-width: 47rem; }
+.support h2 { margin-bottom: 1.5rem; }
+details { border-top: 1px solid var(--line); padding: .95rem 0; }
+details:last-child { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 650; }
+details p { margin: .6rem 0 0; }
+footer { border-top: 1px solid var(--line); font-size: .875rem; }
+@media (max-width: 49rem) { .hero, .install { grid-template-columns: 1fr; } .hero { min-height: 0; } }
+@media (max-width: 32rem) { .shell { width: calc(100% - 2rem); } header { align-items: flex-start; flex-direction: column; } }
