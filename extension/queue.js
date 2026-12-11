@@ -8,6 +8,7 @@ const progress = field('queue-progress');
 const pageCount = field('page-count');
 const start = field('start');
 const pause = field('pause');
+const review = field('review');
 const resume = field('resume');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -22,6 +23,11 @@ let watching = false;
 chrome.downloads.onCreated.addListener(download => {
   if (watching && isFromHost(download)) observed = download;
 });
+chrome.tabs.onRemoved.addListener(tabId => {
+  if (tabId !== currentTab) return;
+  currentTab = undefined;
+  review.hidden = true;
+});
 
 function setStatus(state, message) {
   status.dataset.state = state;
@@ -35,6 +41,7 @@ function setStatus(state, message) {
 function controls() {
   start.disabled = active;
   pause.disabled = !active;
+  review.hidden = active || !paused || currentTab === undefined;
   resume.disabled = active || !paused || index >= queue.length;
   linksText.disabled = input.disabled = active;
 }
@@ -57,23 +64,33 @@ async function clickOriginal(tab, path) {
 
 async function processLink(link) {
   const expectedPath = new URL(link).pathname;
-  const tab = await chrome.tabs.create({ url: link, active: true });
-  currentTab = tab.id;
-  const loaded = await until(async () => (await chrome.tabs.get(currentTab)).status === 'complete', 18000);
+  let previousUrl;
+  if (currentTab === undefined) {
+    const tab = await chrome.tabs.create({ url: link, active: false });
+    currentTab = tab.id;
+  } else {
+    previousUrl = (await chrome.tabs.get(currentTab)).url;
+    await chrome.tabs.update(currentTab, { url: link });
+  }
+  const tabId = currentTab;
+  const loaded = await until(async () => {
+    const tab = await chrome.tabs.get(tabId);
+    return tab.status === 'complete' && !tab.pendingUrl &&
+      Boolean(tab.url && (tab.url === link || tab.url !== previousUrl));
+  }, 18000);
   if (!loaded) throw new Error('Page load timed out');
 
   observed = null;
   watching = true;
   try {
-    await clickOriginal(currentTab, expectedPath);
+    await clickOriginal(tabId, expectedPath);
   } catch (error) {
     // A direct download can tear down the document before its script replies.
     if (!(await until(() => observed, 500))) throw error;
   }
   if (!(await until(() => observed, 2300))) {
-    await chrome.tabs.update(currentTab, { active: true });
     try {
-      await clickOriginal(currentTab, expectedPath);
+      await clickOriginal(tabId, expectedPath);
     } catch (error) {
       if (!(await until(() => observed, 500))) throw error;
     }
@@ -83,8 +100,6 @@ async function processLink(link) {
     throw new Error('Edge flagged the download for review');
   }
   watching = false;
-  await chrome.tabs.remove(currentTab).catch(() => {});
-  currentTab = undefined;
 }
 
 async function run() {
@@ -97,11 +112,14 @@ async function run() {
       setStatus('running', `Processing page ${index + 1} of ${queue.length}…`);
       await processLink(queue[index]);
     }
+    if (currentTab !== undefined) {
+      await chrome.tabs.remove(currentTab).catch(() => {});
+      currentTab = undefined;
+    }
     setStatus('complete', 'Finished the list. Review the downloads in Mister Download Manager.');
   } catch (error) {
     paused = true;
-    setStatus('paused', `Paused at page ${index + 1} of ${queue.length}. ${error.message}. Review the page in Edge before continuing.`);
-    if (currentTab !== undefined) await chrome.tabs.update(currentTab, { active: true }).catch(() => {});
+    setStatus('paused', `Paused at page ${index + 1} of ${queue.length}. ${error.message}.`);
   } finally {
     active = watching = false;
     controls();
@@ -121,8 +139,15 @@ start.addEventListener('click', () => {
   } catch (error) { setStatus('error', error.message); }
 });
 pause.addEventListener('click', () => { paused = true; });
+review.addEventListener('click', async () => {
+  if (currentTab === undefined) return;
+  try {
+    await chrome.tabs.update(currentTab, { active: true });
+  } catch (error) {
+    setStatus('paused', `Could not open the review page. ${error.message}.`);
+  }
+});
 resume.addEventListener('click', () => {
   index++;
-  currentTab = undefined;
   run();
 });

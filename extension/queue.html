@@ -17,7 +17,7 @@
   <main class="shell">
     <div class="heading">
       <h1>Download queue</h1>
-      <p>Load your file-host links and let Edge open each page in order.</p>
+      <p>Load your file-host links and let Edge process them in a background tab.</p>
     </div>
 
     <div class="workspace">
@@ -49,6 +49,7 @@
             <span id="page-count" aria-hidden="true">0 / 0</span>
           </div>
           <progress id="queue-progress" max="1" value="0" aria-valuetext="0 of 0 pages handled"></progress>
+          <button id="review" type="button" hidden>Review page</button>
         </section>
 
         <section class="panel manager" aria-labelledby="manager-title">

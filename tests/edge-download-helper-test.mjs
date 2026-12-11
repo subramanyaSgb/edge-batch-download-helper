@@ -26,7 +26,7 @@ assert.equal(clickDownload('/fixture'), 'the button points outside this file hos
 assert.equal(clicked, 1);
 
 const elements = new Map();
-for (const id of ['links', 'input', 'status', 'queue-progress', 'page-count', 'start', 'pause', 'resume']) {
+for (const id of ['links', 'input', 'status', 'queue-progress', 'page-count', 'start', 'pause', 'review', 'resume']) {
   elements.set(id, {
     disabled: false,
     value: '',
@@ -38,15 +38,31 @@ for (const id of ['links', 'input', 'status', 'queue-progress', 'page-count', 's
   });
 }
 globalThis.document = { getElementById: name => elements.get(name) };
-let created, clickCalls = 0, removed = 0;
+let created, onRemoved, clickCalls = 0, removed = 0;
+let tabUrl;
+const tabCreates = [];
+const tabUpdates = [];
 let result = 'clicked';
 globalThis.chrome = {
-  tabs: { create: async () => ({ id: 7 }), get: async () => ({ status: 'complete' }),
-          update: async () => {}, remove: async () => { removed++; } },
+  tabs: {
+    create: async options => {
+      tabCreates.push(options);
+      tabUrl = options.url;
+      return { id: 7 };
+    },
+    get: async () => ({ status: 'complete', url: tabUrl }),
+    update: async (tabId, options) => {
+      assert.equal(tabId, 7);
+      tabUpdates.push(options);
+      if (options.url) tabUrl = options.url;
+    },
+    onRemoved: { addListener: handler => { onRemoved = handler; } },
+    remove: async tabId => { removed++; onRemoved(tabId); },
+  },
   downloads: { onCreated: { addListener: handler => { created = handler; } } },
   scripting: { executeScript: async () => {
     clickCalls++;
-    if (clickCalls === 2) created({ url: 'https://dl.fuckingfast.co/file', danger: 'safe' });
+    if (clickCalls === 2 || clickCalls === 3) created({ url: 'https://dl.fuckingfast.co/file', danger: 'safe' });
     return [{ result }];
   } },
 };
@@ -58,36 +74,46 @@ globalThis.setTimeout = (callback, milliseconds) => { tick += milliseconds; queu
 const queuePath = new URL('../extension/queue.js', import.meta.url);
 const code = (await readFile(queuePath, 'utf8')).replace("'./flow.mjs'", JSON.stringify(new URL('./flow.mjs', queuePath).href));
 await import(`data:text/javascript,${encodeURIComponent(code)}`);
-elements.get('links').value = hostPage;
-elements.get('start').click();
-for (let i = 0; i < 250 && elements.get('start').disabled; i++) await Promise.resolve();
-assert.equal(clickCalls, 2);
-assert.equal(removed, 1);
-assert.match(elements.get('status').textContent, /^Finished/);
-assert.equal(elements.get('status').dataset.state, 'complete');
-assert.equal(elements.get('queue-progress').value, 1);
-assert.equal(elements.get('queue-progress').attributes.get('aria-valuetext'), '1 of 1 pages handled');
-assert.equal(elements.get('page-count').textContent, '1 / 1');
-
-result = 'the site requires verification';
+const secondPage = origin + '/fixture2';
+elements.get('links').value = `${hostPage}\n${secondPage}`;
 elements.get('start').click();
 for (let i = 0; i < 250 && elements.get('start').disabled; i++) await Promise.resolve();
 assert.equal(clickCalls, 3);
+assert.deepEqual(tabCreates, [{ url: hostPage, active: false }]);
+assert.deepEqual(tabUpdates, [{ url: secondPage }]);
 assert.equal(removed, 1);
+assert.match(elements.get('status').textContent, /^Finished/);
+assert.equal(elements.get('status').dataset.state, 'complete');
+assert.equal(elements.get('queue-progress').value, 2);
+assert.equal(elements.get('queue-progress').attributes.get('aria-valuetext'), '2 of 2 pages handled');
+assert.equal(elements.get('page-count').textContent, '2 / 2');
+
+result = 'the site requires verification';
+elements.get('links').value = hostPage;
+elements.get('start').click();
+for (let i = 0; i < 250 && elements.get('start').disabled; i++) await Promise.resolve();
+assert.equal(clickCalls, 4);
+assert.equal(removed, 1);
+assert.equal(tabUpdates.length, 1);
 assert.match(elements.get('status').textContent, /^Paused.*requires verification/);
 assert.equal(elements.get('status').dataset.state, 'paused');
 assert.equal(elements.get('page-count').textContent, '0 / 1');
 assert.equal(elements.get('resume').disabled, false);
+assert.equal(elements.get('review').hidden, false);
+await elements.get('review').click();
+assert.deepEqual(tabUpdates.at(-1), { active: true });
 elements.get('resume').click();
-await Promise.resolve();
-assert.equal(clickCalls, 3);
+for (let i = 0; i < 250 && elements.get('start').disabled; i++) await Promise.resolve();
+assert.equal(clickCalls, 4);
+assert.equal(removed, 2);
+assert.equal(elements.get('review').hidden, true);
 assert.equal(elements.get('status').dataset.state, 'complete');
 assert.equal(elements.get('page-count').textContent, '1 / 1');
 
 elements.get('links').value = 'invalid-url';
 elements.get('start').click();
 assert.equal(elements.get('status').dataset.state, 'error');
-assert.equal(clickCalls, 3);
+assert.equal(clickCalls, 4);
 Date.now = realNow;
 globalThis.setTimeout = realTimeout;
-console.log('Verified parsing, handoff, pause and continue behavior, and accessible queue progress with mocks.');
+console.log('Verified one inactive tab per batch, no automatic focus changes, explicit review, cleanup, and queue progress with mocks.');

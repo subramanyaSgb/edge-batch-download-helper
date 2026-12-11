@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Batch Download Page Helper",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Step through a user-supplied list of file-host pages in Edge.",
   "permissions": ["scripting", "downloads"],
   "host_permissions": ["https://fuckingfast.co/*"],
